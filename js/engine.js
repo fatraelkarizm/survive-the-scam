@@ -1,5 +1,5 @@
 // Pure game rules: no DOM, so they can be tested with `node --test`.
-import { DAYS, QUIZ, BANDS } from './content.js';
+import { DAYS, QUIZ, BANDS, START } from './content.js';
 
 export const DAY_COUNT = DAYS.length;
 
@@ -32,4 +32,18 @@ export function scoreBand(score) {
 
 export function quizScore(answers) {
   return QUIZ.reduce((n, q) => n + (answers[q.id] === q.correct ? 1 : 0), 0);
+}
+
+// Savings (RM) and security locks after the choices so far.
+export function stats(choices) {
+  let money = START.money;
+  let security = START.security;
+  DAYS.forEach((d, i) => {
+    if (!choices[d.id]) return;
+    const e = resolveDay(i, choices).choices.find((c) => c.id === choices[d.id]).effect || {};
+    money = Math.max(0, money + (e.money || 0));
+    security = Math.min(START.security, Math.max(0, security + (e.security || 0)));
+    if (e.recover) money += Math.round((START.money - money) * e.recover);
+  });
+  return { money, security };
 }

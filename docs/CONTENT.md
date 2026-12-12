@@ -4,6 +4,8 @@ Generated from `js/content.js` by `npm run content`. Do not edit by hand: change
 
 **For P1:** check every "rule" line, law, number and piece of password advice. Mark issues in the group chat with the day and line.
 
+Player starts with RM 6,000 savings and 3 security locks.
+
 ## Start and end questions
 
 1. **Which of these is the biggest red flag in a message or call?** _(Gartner: recognise)_
@@ -26,6 +28,8 @@ Rating: How useful was this game for you? (1 = Not useful, 5 = Very useful)
 
 ## Day 1 · Monday · Pause
 
+Starts at: **phone** · cue: "Your phone is ringing. An unknown number."
+
 **Insp. Hafiz (says Bukit Aman)** · +60 3-2266 ••••
 
 > A parcel in your name was stopped at KLIA. It contained drugs and fake passports.
@@ -36,11 +40,11 @@ Rating: How useful was this game for you? (1 = Not useful, 5 = Very useful)
 
 _What do you do?_
 
-| Choice | Points | Consequence |
-|---|---|---|
-| Do what he says and transfer the money | 0 | **Your savings are gone.** The "safe account" belonged to a scammer. The inspector stops answering, and the money has already moved through three other accounts. |
-| Ask for his badge number first | 0 | **He has an answer ready.** He reads out a badge number without missing a beat and sends a photo of a warrant. Scammers prepare fake proof. You are still on the line, still under pressure. |
-| Hang up and call 997 myself | 1 | **You stopped it.** The National Scam Response Centre confirms it is a well-known "Macau scam". No parcel, no case, no safe account. |
+| Choice | Points | Effect | Consequence |
+|---|---|---|---|
+| Do what he says and transfer the money | 0 | RM -2500 | **Your savings are gone.** The "safe account" belonged to a scammer. The inspector stops answering, and the money has already moved through three other accounts. |
+| Ask for his badge number first | 0 | – | **He has an answer ready.** He reads out a badge number without missing a beat and sends a photo of a warrant. Scammers prepare fake proof. You are still on the line, still under pressure. |
+| Hang up and call 997 myself | 1 | – | **You stopped it.** The National Scam Response Centre confirms it is a well-known "Macau scam". No parcel, no case, no safe account. |
 
 **Why screen**
 
@@ -50,6 +54,8 @@ _What do you do?_
 - Rule: Police and Bank Negara never ask you to move money into a "safe account".
 
 ## Day 2 · Tuesday · Pause
+
+Starts at: **phone** · cue: "Ping! A Telegram message from a stranger."
 
 **Jobs4Students MY** · Telegram · not in your contacts
 
@@ -61,11 +67,11 @@ _What do you do?_
 
 _How do you reply?_
 
-| Choice | Points | Consequence |
-|---|---|---|
-| Accept, easy money | 0 | **Your account is frozen.** Stolen money from scam victims flowed through your account. The bank freezes it, and the police contact you as a suspect. |
-| Ask a friend first | 0 | **Better, but not enough.** Your friend is not sure either and says "maybe it is fine". Asking was smarter than saying yes, but the safe answer is a clear no. |
-| Ignore it and report the account | 1 | **Blocked and reported.** You report and block the account in Telegram. Your bank account and your passport stay yours. |
+| Choice | Points | Effect | Consequence |
+|---|---|---|---|
+| Accept, easy money | 0 | RM -1500 | **Your account is frozen.** Stolen money from scam victims flowed through your account. The bank freezes it, and the police contact you as a suspect. |
+| Ask a friend first | 0 | – | **Better, but not enough.** Your friend is not sure either and says "maybe it is fine". Asking was smarter than saying yes, but the safe answer is a clear no. |
+| Ignore it and report the account | 1 | – | **Blocked and reported.** You report and block the account in Telegram. Your bank account and your passport stay yours. |
 
 **Why screen**
 
@@ -75,6 +81,8 @@ _How do you reply?_
 - Rule: Letting others use your account (a "mule account") is an offence under Penal Code s.424B, even if you "only lent" it.
 
 ## Day 3 · Wednesday · Check
+
+Starts at: **laptop** · cue: "New email on your laptop: URGENT."
 
 **USM eLearn Support <support@elearn-usm-verify.com>** · Subject: Your eLearn account is suspended
 
@@ -86,11 +94,11 @@ _How do you reply?_
 
 _What do you do?_
 
-| Choice | Points | Consequence |
-|---|---|---|
-| Click the button and log in | 0 | **Nothing happened. Or so it seemed..** The page looked exactly like eLearn. You typed your USM ID and password and it "reloaded". Remember that password. It matters tomorrow. |
-| Forward it to friends to warn them | 0 | **Two friends clicked it.** Your warning still carried the link. Two classmates trusted it because it came from you, and logged in. |
-| Check the sender and open eLearn myself | 1 | **Fake domain spotted.** The sender is elearn-usm-verify.com, not usm.my. You type the eLearn address yourself: your account is fine. You report the email to USM IT. |
+| Choice | Points | Effect | Consequence |
+|---|---|---|---|
+| Click the button and log in | 0 | -1 lock | **Nothing happened. Or so it seemed..** The page looked exactly like eLearn. You typed your USM ID and password and it "reloaded". Remember that password. It matters tomorrow. |
+| Forward it to friends to warn them | 0 | -1 lock | **Two friends clicked it.** Your warning still carried the link. Two classmates trusted it because it came from you, and logged in. |
+| Check the sender and open eLearn myself | 1 | – | **Fake domain spotted.** The sender is elearn-usm-verify.com, not usm.my. You type the eLearn address yourself: your account is fine. You report the email to USM IT. |
 
 **Why screen**
 
@@ -103,6 +111,8 @@ _What do you do?_
 
 ### Version: takeover (if Day 3 = "login")
 
+Starts at: **phone** · cue: "Your phone will not stop buzzing. Security alerts."
+
 **Instagram & Google** · 07:42
 
 > Instagram: Your password was changed. If this wasn't you, secure your account.
@@ -113,12 +123,14 @@ _What do you do?_
 
 _Your accounts are being taken over. What now?_
 
-| Choice | Points | Consequence |
-|---|---|---|
-| Reset my Instagram password only | 0 | **Gmail is still theirs.** The attacker keeps your Gmail and uses it to reset your other accounts, one by one. |
-| Change every password and turn on MFA | 1 | **Doors locked.** New, different passwords everywhere, and MFA on. The old password now opens nothing. |
+| Choice | Points | Effect | Consequence |
+|---|---|---|---|
+| Reset my Instagram password only | 0 | -1 lock | **Gmail is still theirs.** The attacker keeps your Gmail and uses it to reset your other accounts, one by one. |
+| Change every password and turn on MFA | 1 | +1 lock | **Doors locked.** New, different passwords everywhere, and MFA on. The old password now opens nothing. |
 
 ### Version: reuse (everyone else)
+
+Starts at: **door** · cue: "Your roommate is at the door with a question."
 
 **Your roommate** · WhatsApp
 
@@ -128,10 +140,10 @@ _Your accounts are being taken over. What now?_
 
 _What about your own passwords?_
 
-| Choice | Points | Consequence |
-|---|---|---|
-| Keep one password, it's easier | 0 | **One leak opens every door.** If any small site you use gets breached, attackers try that password on your email, bank and socials automatically. |
-| Make each one unique and turn on MFA | 1 | **Each door has its own key.** A leak at one site now stays at that one site, and MFA stops logins even when a password gets out. |
+| Choice | Points | Effect | Consequence |
+|---|---|---|---|
+| Keep one password, it's easier | 0 | -1 lock | **One leak opens every door.** If any small site you use gets breached, attackers try that password on your email, bank and socials automatically. |
+| Make each one unique and turn on MFA | 1 | +1 lock | **Each door has its own key.** A leak at one site now stays at that one site, and MFA stops logins even when a password gets out. |
 
 **Why screen**
 
@@ -142,6 +154,8 @@ _What about your own passwords?_
 
 ## Day 5 · Friday · Lock
 
+Starts at: **phone** · cue: "Your phone buzzes: a TAC code, then a call."
+
 **"Fraud Team, YourBank"** · Just after this SMS: "TAC 482913 for transfer RM2,450.00. Never share this TAC."
 
 > Hello, we see a suspicious RM2,450 transfer from your account.
@@ -150,10 +164,10 @@ _What about your own passwords?_
 
 _What do you do?_
 
-| Choice | Points | Consequence |
-|---|---|---|
-| Read out the TAC | 0 | **RM2,450 gone.** The TAC did not cancel the transfer. It approved it. The caller was the one moving your money. |
-| Hang up and call the number on my card | 1 | **Transfer blocked.** Your real bank confirms nobody called you. Because the code stayed yours, the transfer never went through. |
+| Choice | Points | Effect | Consequence |
+|---|---|---|---|
+| Read out the TAC | 0 | RM -2450, -1 lock | **RM2,450 gone.** The TAC did not cancel the transfer. It approved it. The caller was the one moving your money. |
+| Hang up and call the number on my card | 1 | – | **Transfer blocked.** Your real bank confirms nobody called you. Because the code stayed yours, the transfer never went through. |
 
 **Why screen**
 
@@ -164,6 +178,8 @@ _What do you do?_
 
 ## Day 6 · Saturday · Report
 
+Starts at: **door** · cue: "Someone is knocking. Your friend looks panicked."
+
 **Saturday night**
 
 > Something went wrong this week. Money left an account an hour ago.
@@ -172,10 +188,10 @@ _What do you do?_
 
 _What now?_
 
-| Choice | Points | Consequence |
-|---|---|---|
-| Stay quiet and hope it sorts itself out | 0 | **The money is gone for good.** By Monday the money has moved through several mule accounts and left the country. Nobody can freeze it now. |
-| Call 997 now, tell the bank, follow USM's hacked-account steps | 1 | **Reported in time.** NSRC alerts the banks and part of the money is frozen before it moves on. USM IT helps you lock your student account. |
+| Choice | Points | Effect | Consequence |
+|---|---|---|---|
+| Stay quiet and hope it sorts itself out | 0 | – | **The money is gone for good.** By Monday the money has moved through several mule accounts and left the country. Nobody can freeze it now. |
+| Call 997 now, tell the bank, follow USM's hacked-account steps | 1 | recovers 50% of losses | **Reported in time.** NSRC alerts the banks and part of the money is frozen before it moves on. USM IT helps you lock your student account. |
 
 **Why screen**
 

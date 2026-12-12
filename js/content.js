@@ -49,12 +49,16 @@ export const LEVELS = ['Undergraduate', 'Postgraduate', 'Exchange student', 'Pre
 
 // kind: call | chat | email | sms | note  (controls how the scenario card looks)
 // Each day has exactly one choice worth 1 point.
+// spot: which object in the room starts the day (phone | laptop | door).
+// effect: money (RM change), security (locks change), recover (share of lost money returned).
 export const DAYS = [
   {
     id: 'd1',
     weekday: 'Monday',
     topic: 'Pause',
     kind: 'call',
+    spot: 'phone',
+    cue: 'Your phone is ringing. An unknown number.',
     from: 'Insp. Hafiz (says Bukit Aman)',
     meta: '+60 3-2266 ••••',
     lines: [
@@ -65,7 +69,7 @@ export const DAYS = [
     prompt: 'What do you do?',
     choices: [
       {
-        id: 'obey', label: 'Do what he says and transfer the money', points: 0,
+        id: 'obey', label: 'Do what he says and transfer the money', points: 0, effect: { money: -2500 },
         outcome: { tone: 'bad', title: 'Your savings are gone', text: 'The "safe account" belonged to a scammer. The inspector stops answering, and the money has already moved through three other accounts.' },
       },
       {
@@ -89,6 +93,8 @@ export const DAYS = [
     weekday: 'Tuesday',
     topic: 'Pause',
     kind: 'chat',
+    spot: 'phone',
+    cue: 'Ping! A Telegram message from a stranger.',
     from: 'Jobs4Students MY',
     meta: 'Telegram · not in your contacts',
     lines: [
@@ -99,7 +105,7 @@ export const DAYS = [
     prompt: 'How do you reply?',
     choices: [
       {
-        id: 'accept', label: 'Accept, easy money', points: 0,
+        id: 'accept', label: 'Accept, easy money', points: 0, effect: { money: -1500 },
         outcome: { tone: 'bad', title: 'Your account is frozen', text: 'Stolen money from scam victims flowed through your account. The bank freezes it, and the police contact you as a suspect.' },
       },
       {
@@ -123,6 +129,8 @@ export const DAYS = [
     weekday: 'Wednesday',
     topic: 'Check',
     kind: 'email',
+    spot: 'laptop',
+    cue: 'New email on your laptop: URGENT.',
     from: 'USM eLearn Support <support@elearn-usm-verify.com>',
     meta: 'Subject: Your eLearn account is suspended',
     lines: [
@@ -133,11 +141,11 @@ export const DAYS = [
     prompt: 'What do you do?',
     choices: [
       {
-        id: 'login', label: 'Click the button and log in', points: 0,
+        id: 'login', label: 'Click the button and log in', points: 0, effect: { security: -1 },
         outcome: { tone: 'bad', title: 'Nothing happened. Or so it seemed.', text: 'The page looked exactly like eLearn. You typed your USM ID and password and it "reloaded". Remember that password. It matters tomorrow.' },
       },
       {
-        id: 'forward', label: 'Forward it to friends to warn them', points: 0,
+        id: 'forward', label: 'Forward it to friends to warn them', points: 0, effect: { security: -1 },
         outcome: { tone: 'bad', title: 'Two friends clicked it', text: 'Your warning still carried the link. Two classmates trusted it because it came from you, and logged in.' },
       },
       {
@@ -161,6 +169,8 @@ export const DAYS = [
     variants: {
       takeover: {
         kind: 'sms',
+        spot: 'phone',
+        cue: 'Your phone will not stop buzzing. Security alerts.',
         from: 'Instagram & Google',
         meta: '07:42',
         lines: [
@@ -171,17 +181,19 @@ export const DAYS = [
         prompt: 'Your accounts are being taken over. What now?',
         choices: [
           {
-            id: 'resetone', label: 'Reset my Instagram password only', points: 0,
+            id: 'resetone', label: 'Reset my Instagram password only', points: 0, effect: { security: -1 },
             outcome: { tone: 'bad', title: 'Gmail is still theirs', text: 'The attacker keeps your Gmail and uses it to reset your other accounts, one by one.' },
           },
           {
-            id: 'resetall', label: 'Change every password and turn on MFA', points: 1,
+            id: 'resetall', label: 'Change every password and turn on MFA', points: 1, effect: { security: 1 },
             outcome: { tone: 'good', title: 'Doors locked', text: 'New, different passwords everywhere, and MFA on. The old password now opens nothing.' },
           },
         ],
       },
       reuse: {
         kind: 'chat',
+        spot: 'door',
+        cue: 'Your roommate is at the door with a question.',
         from: 'Your roommate',
         meta: 'WhatsApp',
         lines: [
@@ -191,11 +203,11 @@ export const DAYS = [
         prompt: 'What about your own passwords?',
         choices: [
           {
-            id: 'keep', label: 'Keep one password, it\'s easier', points: 0,
+            id: 'keep', label: 'Keep one password, it\'s easier', points: 0, effect: { security: -1 },
             outcome: { tone: 'bad', title: 'One leak opens every door', text: 'If any small site you use gets breached, attackers try that password on your email, bank and socials automatically.' },
           },
           {
-            id: 'unique', label: 'Make each one unique and turn on MFA', points: 1,
+            id: 'unique', label: 'Make each one unique and turn on MFA', points: 1, effect: { security: 1 },
             outcome: { tone: 'good', title: 'Each door has its own key', text: 'A leak at one site now stays at that one site, and MFA stops logins even when a password gets out.' },
           },
         ],
@@ -213,6 +225,8 @@ export const DAYS = [
     weekday: 'Friday',
     topic: 'Lock',
     kind: 'call',
+    spot: 'phone',
+    cue: 'Your phone buzzes: a TAC code, then a call.',
     from: '"Fraud Team, YourBank"',
     meta: 'Just after this SMS: "TAC 482913 for transfer RM2,450.00. Never share this TAC."',
     lines: [
@@ -222,7 +236,7 @@ export const DAYS = [
     prompt: 'What do you do?',
     choices: [
       {
-        id: 'readout', label: 'Read out the TAC', points: 0,
+        id: 'readout', label: 'Read out the TAC', points: 0, effect: { money: -2450, security: -1 },
         outcome: { tone: 'bad', title: 'RM2,450 gone', text: 'The TAC did not cancel the transfer. It approved it. The caller was the one moving your money.' },
       },
       {
@@ -242,6 +256,8 @@ export const DAYS = [
     weekday: 'Saturday',
     topic: 'Report',
     kind: 'note',
+    spot: 'door',
+    cue: 'Someone is knocking. Your friend looks panicked.',
     from: 'Saturday night',
     meta: '',
     lines: [
@@ -255,7 +271,7 @@ export const DAYS = [
         outcome: { tone: 'bad', title: 'The money is gone for good', text: 'By Monday the money has moved through several mule accounts and left the country. Nobody can freeze it now.' },
       },
       {
-        id: 'report', label: 'Call 997 now, tell the bank, follow USM\'s hacked-account steps', points: 1,
+        id: 'report', effect: { recover: 0.5 }, label: 'Call 997 now, tell the bank, follow USM\'s hacked-account steps', points: 1,
         outcome: { tone: 'good', title: 'Reported in time', text: 'NSRC alerts the banks and part of the money is frozen before it moves on. USM IT helps you lock your student account.' },
       },
     ],
@@ -287,3 +303,5 @@ export const RATING = {
   low: 'Not useful',
   high: 'Very useful',
 };
+
+export const START = { money: 6000, security: 3 };

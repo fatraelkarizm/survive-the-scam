@@ -43,7 +43,11 @@ P2 finalises these in section (c).
 
 ### In scope (v1)
 
-- Single-page web game, static files, hosted on GitHub Pages.
+- 3D web game (Three.js, low-poly isometric hostel room), static files, hosted on GitHub Pages.
+- Player character the user walks around: tap/click the floor, WASD or arrow keys, or a **Go there** button (accessibility and impatient players).
+- Each day highlights one object (phone, laptop or door) with a marker and an animation (ringing, glowing, knocking). Reaching it opens the scenario styled as that device.
+- HUD with day, savings (RM 6,000 at the start), 3 security locks and stars. Bad choices cost money or locks with coin and screen-shake effects; good choices show a green shield. Reporting on Day 6 recovers half of the money lost.
+- Day/night cycle between days.
 - Consent screen; optional country and level of study.
 - 3 start questions based on Gartner's three "people" questions (recognise, choose to report, know how).
 - 6 days, one decision each. Each choice shows a consequence and a "why" screen with four parts: red flag, trick, right move, rule.
@@ -78,12 +82,14 @@ P2 finalises these in section (c).
 | F8 | After every step the game sends the full anonymous row; the sheet keeps one row per session id. |
 | F9 | Play again starts a new session (new row) and keeps the profile answers, with `play_number` counting up. |
 | F10 | The game still works if the sheet endpoint is empty or offline; sending never blocks the player. |
+| F11 | Savings and locks follow each choice's `effect` in `content.js`; savings never drop below RM 0 and locks stay between 0 and 3. |
 
 ### Non-functional
 
-- Loads fast on mobile data: no framework, about 30 KB of code plus one web font.
+- Loads fast on mobile data: no build step, about 40 KB of game code plus Three.js (~170 KB gzipped from a CDN) and one web font. No 3D model files; everything is built from simple shapes.
+- Falls back to popups over a plain background if WebGL is unavailable.
 - Works on current Chrome, Safari and Firefox, phone and desktop.
-- Accessible: real buttons and form controls, visible focus, keyboard playable, respects reduced motion, text contrast at least 4.5:1.
+- Accessible: real buttons and form controls, visible focus, fully keyboard playable (WASD to walk, 1–3 to choose), respects reduced motion, text contrast at least 4.5:1.
 - Simple English, short sentences.
 
 ## 7. Order of screens and design decisions

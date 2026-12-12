@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DAYS, QUIZ } from '../js/content.js';
-import { resolveDay, gameScore, scoreBand, quizScore } from '../js/engine.js';
+import { resolveDay, gameScore, scoreBand, quizScore, stats } from '../js/engine.js';
 
 const best = { d1: 'hangup', d2: 'report', d3: 'check', d4: 'unique', d5: 'hangup', d6: 'report' };
 
@@ -39,4 +39,19 @@ test('quiz scoring counts correct answers', () => {
   const all = Object.fromEntries(QUIZ.map((q) => [q.id, q.correct]));
   assert.equal(quizScore(all), 3);
   assert.equal(quizScore({ q1: 'x', q2: 'b', q3: 'a' }), 1);
+});
+
+test('perfect run keeps all savings and locks', () => {
+  assert.deepEqual(stats(best), { money: 6000, security: 3 });
+});
+
+test('savings never go below zero, and reporting on Day 6 recovers half the loss', () => {
+  const worst = { d1: 'obey', d2: 'accept', d3: 'login', d4: 'resetone', d5: 'readout', d6: 'quiet' };
+  assert.deepEqual(stats(worst), { money: 0, security: 0 });
+  assert.equal(stats({ ...worst, d6: 'report' }).money, 3000);
+});
+
+test('security cannot rise above the starting 3 locks', () => {
+  assert.equal(stats({ d3: 'check', d4: 'unique' }).security, 3);
+  assert.equal(stats({ d3: 'login', d4: 'resetall' }).security, 3);
 });

@@ -18,6 +18,8 @@ No names, emails, student IDs or IP addresses are collected. The session id is r
 | `d1`..`d6` | choice id | Decision each day (table below). |
 | `d4_variant` | `takeover` / `reuse` | Which Day 4 the player saw. |
 | `game_score` | 0–6 | Points from the six days. |
+| `savings_end` | 0–6000 | In-game savings (RM) after the choices so far. |
+| `locks_end` | 0–3 | In-game security locks after the choices so far. |
 | `post_q1`..`post_q3` | `a`/`b`/`c`/`x` | End answers, same questions. |
 | `post_score` | 0–3 | Correct end answers. |
 | `rating` | 1–5 | "How useful was this game for you?" |
