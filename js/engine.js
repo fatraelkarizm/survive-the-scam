@@ -34,7 +34,7 @@ export function quizScore(answers) {
   return QUIZ.reduce((n, q) => n + (answers[q.id] === q.correct ? 1 : 0), 0);
 }
 
-// Savings (RM) and security locks after the choices so far.
+// Savings ($) and security locks after the choices so far.
 export function stats(choices) {
   let money = START.money;
   let security = START.security;
