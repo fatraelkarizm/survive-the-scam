@@ -43,12 +43,14 @@ P2 finalises these in section (c).
 
 ### In scope (v1)
 
-- 3D web game (Three.js, low-poly isometric hostel room), static files, hosted on GitHub Pages.
+- 3D web game (Three.js, low-poly isometric hostel room) with **visual-novel scenes**, static files, hosted on GitHub Pages.
+- Visual-novel layer: character portraits with five expressions and talking mouths, dialogue box with name tag and typewriter text, choice menu, message cards for emails and alerts. Six characters, including the mentor Aina who delivers every "why" screen.
+- Prologue (Aina's welcome) and epilogue (Aina's verdict by score band).
 - Player character the user walks around: tap/click the floor, WASD or arrow keys, or a **Go there** button (accessibility and impatient players).
-- Each day highlights one object (phone, laptop or door) with a marker and an animation (ringing, glowing, knocking). Reaching it opens the scenario styled as that device.
-- HUD with day, savings (RM 6,000 at the start), 3 security locks and stars. Bad choices cost money or locks with coin and screen-shake effects; good choices show a green shield. Reporting on Day 6 recovers half of the money lost.
+- Each day highlights one object (phone, laptop or door) with a marker and an animation (ringing, glowing, knocking). Reaching it starts that day's visual-novel scene.
+- HUD with day, savings ($2,000 at the start), 3 security locks and stars. Bad choices cost money or locks with coin and screen-shake effects; good choices show a green shield. Reporting on Day 6 recovers half of the money lost.
 - Day/night cycle between days.
-- Consent screen; optional country and level of study.
+- Consent screen; optional country (every country, ~200 options) and level of study.
 - 3 start questions based on Gartner's three "people" questions (recognise, choose to report, know how).
 - 6 days, one decision each. Each choice shows a consequence and a "why" screen with four parts: red flag, trick, right move, rule.
 - Day 4 branches: players who logged in on Day 3's fake eLearn page get the account-takeover version; everyone else gets the password-reuse version.
@@ -82,14 +84,15 @@ P2 finalises these in section (c).
 | F8 | After every step the game sends the full anonymous row; the sheet keeps one row per session id. |
 | F9 | Play again starts a new session (new row) and keeps the profile answers, with `play_number` counting up. |
 | F10 | The game still works if the sheet endpoint is empty or offline; sending never blocks the player. |
-| F11 | Savings and locks follow each choice's `effect` in `content.js`; savings never drop below RM 0 and locks stay between 0 and 3. |
+| F11 | Savings and locks follow each choice's `effect` in `content.js`; savings (in $) never drop below $0 and locks stay between 0 and 3. |
+| F12 | Dialogue advances only on tap, click, Space or Enter. The first tap finishes the line; taps within 200 ms of a line finishing are ignored so double-taps do not skip text. |
 
 ### Non-functional
 
 - Loads fast on mobile data: no build step, about 40 KB of game code plus Three.js (~170 KB gzipped from a CDN) and one web font. No 3D model files; everything is built from simple shapes.
 - Falls back to popups over a plain background if WebGL is unavailable.
 - Works on current Chrome, Safari and Firefox, phone and desktop.
-- Accessible: real buttons and form controls, visible focus, fully keyboard playable (WASD to walk, 1–3 to choose), respects reduced motion, text contrast at least 4.5:1.
+- Accessible: real buttons and form controls, visible focus, fully keyboard playable (WASD to walk, Space/Enter for dialogue, 1–3 to choose), respects reduced motion, text contrast at least 4.5:1.
 - Simple English, short sentences.
 
 ## 7. Order of screens and design decisions
@@ -126,4 +129,5 @@ Details in [DATA.md](DATA.md).
 - [ ] Confirm Pakistan's reporting channel for the Day 6 "Back home" list.
 - [ ] Agree the data deletion date (currently 31 January 2027 in `js/config.js`).
 - [ ] P5 confirms colours and logo match the posters.
+- [ ] Team decision: the in-game currency is $ (requested by the team) while the story is set in Malaysia; keep it or switch back to RM.
 - [ ] To close the game on 23 Dec: set `ENDPOINT` to `''` or undeploy the Apps Script.

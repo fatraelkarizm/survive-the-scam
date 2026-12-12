@@ -11,14 +11,14 @@ No names, emails, student IDs or IP addresses are collected. The session id is r
 | `started_at` | ISO time | When the play began (player's clock). |
 | `play_number` | 1, 2, … | 2+ means "Play again" from the same browser tab. |
 | `step` | see below | Last screen reached. |
-| `country` | text or blank | Optional. `Malaysia` = local comparison group. |
+| `country` | text or blank | Optional, picked from every country. `Malaysia` = local comparison group. |
 | `level` | text or blank | Optional level of study. |
 | `pre_q1`..`pre_q3` | `a`/`b`/`c`/`x` | Start answers. `x` = "I'm not sure". |
 | `pre_score` | 0–3 | Correct start answers (correct = `b` for all three). |
 | `d1`..`d6` | choice id | Decision each day (table below). |
 | `d4_variant` | `takeover` / `reuse` | Which Day 4 the player saw. |
 | `game_score` | 0–6 | Points from the six days. |
-| `savings_end` | 0–6000 | In-game savings (RM) after the choices so far. |
+| `savings_end` | 0–2000 | In-game savings ($) after the choices so far. |
 | `locks_end` | 0–3 | In-game security locks after the choices so far. |
 | `post_q1`..`post_q3` | `a`/`b`/`c`/`x` | End answers, same questions. |
 | `post_score` | 0–3 | Correct end answers. |

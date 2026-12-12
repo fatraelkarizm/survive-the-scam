@@ -42,16 +42,22 @@ test('quiz scoring counts correct answers', () => {
 });
 
 test('perfect run keeps all savings and locks', () => {
-  assert.deepEqual(stats(best), { money: 6000, security: 3 });
+  assert.deepEqual(stats(best), { money: 2000, security: 3 });
 });
 
 test('savings never go below zero, and reporting on Day 6 recovers half the loss', () => {
   const worst = { d1: 'obey', d2: 'accept', d3: 'login', d4: 'resetone', d5: 'readout', d6: 'quiet' };
   assert.deepEqual(stats(worst), { money: 0, security: 0 });
-  assert.equal(stats({ ...worst, d6: 'report' }).money, 3000);
+  assert.equal(stats({ ...worst, d6: 'report' }).money, 1000);
 });
 
 test('security cannot rise above the starting 3 locks', () => {
   assert.equal(stats({ d3: 'check', d4: 'unique' }).security, 3);
   assert.equal(stats({ d3: 'login', d4: 'resetall' }).security, 3);
+});
+
+test('every speaking character in the days exists in the cast', async () => {
+  const { CAST } = await import('../js/cast.js');
+  const versions = DAYS.flatMap((d) => (d.variants ? Object.values(d.variants) : [d]));
+  for (const v of versions) if (v.cast) assert.ok(CAST[v.cast.who], v.cast.who);
 });

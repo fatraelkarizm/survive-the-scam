@@ -12,7 +12,7 @@ p('Generated from `js/content.js` by `npm run content`. Do not edit by hand: cha
 p();
 p('**For P1:** check every "rule" line, law, number and piece of password advice. Mark issues in the group chat with the day and line.');
 p();
-p(`Player starts with RM ${START.money.toLocaleString('en-MY')} savings and ${START.security} security locks.`);
+p(`Player starts with $${START.money.toLocaleString('en-US')} savings and ${START.security} security locks.`);
 p();
 p('## Start and end questions');
 p();
@@ -24,7 +24,8 @@ p();
 p(`Rating: ${RATING.text} (1 = ${RATING.low}, 5 = ${RATING.high})`);
 
 const dayBlock = (d) => {
-  p(`Starts at: **${d.spot}** · cue: "${d.cue}"`);
+  p(`Starts at: **${d.spot}** · cue: "${d.cue}"${d.cast ? ` · speaker: **${d.cast.who}**${d.cast.via ? ` (${d.cast.via})` : ''}` : ' · shown as a card'}`);
+  if (d.sms) { p(); p(`SMS first: "${d.sms}"`); }
   p();
   p(`**${d.from}**${d.meta ? ` · ${d.meta}` : ''}`);
   p();
@@ -32,7 +33,7 @@ const dayBlock = (d) => {
   p();
   p(`_${d.prompt}_`);
   p();
-  const fx = (e = {}) => [e.money && `RM ${e.money}`, e.security && `${e.security > 0 ? '+' : ''}${e.security} lock`, e.recover && `recovers ${e.recover * 100}% of losses`].filter(Boolean).join(', ') || '–';
+  const fx = (e = {}) => [e.money && `${e.money < 0 ? '−' : '+'}$${Math.abs(e.money)}`, e.security && `${e.security > 0 ? '+' : ''}${e.security} lock`, e.recover && `recovers ${e.recover * 100}% of losses`].filter(Boolean).join(', ') || '–';
   p('| Choice | Points | Effect | Consequence |');
   p('|---|---|---|---|');
   d.choices.forEach((c) => p(`| ${c.label} | ${c.points} | ${fx(c.effect)} | **${c.outcome.title}.** ${c.outcome.text} |`));
@@ -50,7 +51,7 @@ DAYS.forEach((d, i) => {
       dayBlock(v);
     });
   } else dayBlock(d);
-  p('**Why screen**');
+  p('**Why (Aina explains)**');
   p();
   p(`- Red flag: ${d.why.redFlag}`);
   p(`- Trick: ${d.why.trick}`);

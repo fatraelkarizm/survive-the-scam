@@ -17,7 +17,7 @@ export const QUIZ = [
   {
     id: 'q2',
     gartner: 'choose to report',
-    text: 'You lost RM200 to an online scam. What do you do?',
+    text: 'You lost $50 to an online scam. What do you do?',
     options: [
       { id: 'a', label: "Stay quiet, it's a small amount" },
       { id: 'b', label: 'Report it as soon as possible' },
@@ -40,9 +40,36 @@ export const QUIZ = [
   },
 ];
 
+// Every country, so international students can find theirs. 'Malaysia' marks the local comparison group.
 export const COUNTRIES = [
-  'Malaysia', 'India', 'Indonesia', 'Pakistan', 'Saudi Arabia', 'Germany',
-  'China', 'Bangladesh', 'Other', 'Prefer not to say',
+  'Afghanistan', 'Albania', 'Algeria', 'Andorra', 'Angola', 'Antigua and Barbuda', 'Argentina',
+  'Armenia', 'Australia', 'Austria', 'Azerbaijan', 'Bahamas', 'Bahrain', 'Bangladesh', 'Barbados',
+  'Belarus', 'Belgium', 'Belize', 'Benin', 'Bhutan', 'Bolivia', 'Bosnia and Herzegovina',
+  'Botswana', 'Brazil', 'Brunei', 'Bulgaria', 'Burkina Faso', 'Burundi', 'Cabo Verde', 'Cambodia',
+  'Cameroon', 'Canada', 'Central African Republic', 'Chad', 'Chile', 'China', 'Colombia',
+  'Comoros', 'Congo', 'Costa Rica', "Côte d'Ivoire", 'Croatia', 'Cuba', 'Cyprus', 'Czechia',
+  'Democratic Republic of the Congo', 'Denmark', 'Djibouti', 'Dominica', 'Dominican Republic',
+  'Ecuador', 'Egypt', 'El Salvador', 'Equatorial Guinea', 'Eritrea', 'Estonia', 'Eswatini',
+  'Ethiopia', 'Fiji', 'Finland', 'France', 'Gabon', 'Gambia', 'Georgia', 'Germany', 'Ghana',
+  'Greece', 'Grenada', 'Guatemala', 'Guinea', 'Guinea-Bissau', 'Guyana', 'Haiti', 'Honduras',
+  'Hong Kong', 'Hungary', 'Iceland', 'India', 'Indonesia', 'Iran', 'Iraq', 'Ireland', 'Israel',
+  'Italy', 'Jamaica', 'Japan', 'Jordan', 'Kazakhstan', 'Kenya', 'Kiribati', 'Kosovo', 'Kuwait',
+  'Kyrgyzstan', 'Laos', 'Latvia', 'Lebanon', 'Lesotho', 'Liberia', 'Libya', 'Liechtenstein',
+  'Lithuania', 'Luxembourg', 'Macau', 'Madagascar', 'Malawi', 'Malaysia', 'Maldives', 'Mali',
+  'Malta', 'Marshall Islands', 'Mauritania', 'Mauritius', 'Mexico', 'Micronesia', 'Moldova',
+  'Monaco', 'Mongolia', 'Montenegro', 'Morocco', 'Mozambique', 'Myanmar', 'Namibia', 'Nauru',
+  'Nepal', 'Netherlands', 'New Zealand', 'Nicaragua', 'Niger', 'Nigeria', 'North Korea',
+  'North Macedonia', 'Norway', 'Oman', 'Pakistan', 'Palau', 'Palestine', 'Panama',
+  'Papua New Guinea', 'Paraguay', 'Peru', 'Philippines', 'Poland', 'Portugal', 'Qatar', 'Romania',
+  'Russia', 'Rwanda', 'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines',
+  'Samoa', 'San Marino', 'São Tomé and Príncipe', 'Saudi Arabia', 'Senegal', 'Serbia',
+  'Seychelles', 'Sierra Leone', 'Singapore', 'Slovakia', 'Slovenia', 'Solomon Islands', 'Somalia',
+  'South Africa', 'South Korea', 'South Sudan', 'Spain', 'Sri Lanka', 'Sudan', 'Suriname',
+  'Sweden', 'Switzerland', 'Syria', 'Taiwan', 'Tajikistan', 'Tanzania', 'Thailand', 'Timor-Leste',
+  'Togo', 'Tonga', 'Trinidad and Tobago', 'Tunisia', 'Türkiye', 'Turkmenistan', 'Tuvalu', 'Uganda',
+  'Ukraine', 'United Arab Emirates', 'United Kingdom', 'United States', 'Uruguay', 'Uzbekistan',
+  'Vanuatu', 'Vatican City', 'Venezuela', 'Vietnam', 'Yemen', 'Zambia', 'Zimbabwe',
+  'Other', 'Prefer not to say',
 ];
 
 export const LEVELS = ['Undergraduate', 'Postgraduate', 'Exchange student', 'Prefer not to say'];
@@ -50,7 +77,8 @@ export const LEVELS = ['Undergraduate', 'Postgraduate', 'Exchange student', 'Pre
 // kind: call | chat | email | sms | note  (controls how the scenario card looks)
 // Each day has exactly one choice worth 1 point.
 // spot: which object in the room starts the day (phone | laptop | door).
-// effect: money (RM change), security (locks change), recover (share of lost money returned).
+// effect: money ($ change), security (locks change), recover (share of lost money returned).
+// cast: who appears in the visual-novel scene (see cast.js); days without one show the message as a card.
 export const DAYS = [
   {
     id: 'd1',
@@ -59,6 +87,7 @@ export const DAYS = [
     kind: 'call',
     spot: 'phone',
     cue: 'Your phone is ringing. An unknown number.',
+    cast: { who: 'hafiz', via: 'call', mood: 'angry' },
     from: 'Insp. Hafiz (says Bukit Aman)',
     meta: '+60 3-2266 ••••',
     lines: [
@@ -69,7 +98,7 @@ export const DAYS = [
     prompt: 'What do you do?',
     choices: [
       {
-        id: 'obey', label: 'Do what he says and transfer the money', points: 0, effect: { money: -2500 },
+        id: 'obey', label: 'Do what he says and transfer the money', points: 0, effect: { money: -1200 },
         outcome: { tone: 'bad', title: 'Your savings are gone', text: 'The "safe account" belonged to a scammer. The inspector stops answering, and the money has already moved through three other accounts.' },
       },
       {
@@ -95,17 +124,18 @@ export const DAYS = [
     kind: 'chat',
     spot: 'phone',
     cue: 'Ping! A Telegram message from a stranger.',
+    cast: { who: 'jess', via: 'chat', mood: 'happy' },
     from: 'Jobs4Students MY',
     meta: 'Telegram · not in your contacts',
     lines: [
       'Hi! Easy part-time job for students 🙂',
-      'Earn RM1,500 a week. Just lend us your bank account to receive company payments.',
+      'Earn $500 a week. Just lend us your bank account to receive company payments.',
       'No account? Send a selfie holding your passport and we open one for you.',
     ],
     prompt: 'How do you reply?',
     choices: [
       {
-        id: 'accept', label: 'Accept, easy money', points: 0, effect: { money: -1500 },
+        id: 'accept', label: 'Accept, easy money', points: 0, effect: { money: -700 },
         outcome: { tone: 'bad', title: 'Your account is frozen', text: 'Stolen money from scam victims flowed through your account. The bank freezes it, and the police contact you as a suspect.' },
       },
       {
@@ -194,6 +224,7 @@ export const DAYS = [
         kind: 'chat',
         spot: 'door',
         cue: 'Your roommate is at the door with a question.',
+        cast: { who: 'kai', mood: 'happy' },
         from: 'Your roommate',
         meta: 'WhatsApp',
         lines: [
@@ -227,17 +258,19 @@ export const DAYS = [
     kind: 'call',
     spot: 'phone',
     cue: 'Your phone buzzes: a TAC code, then a call.',
+    cast: { who: 'bank', via: 'call', mood: 'worried' },
     from: '"Fraud Team, YourBank"',
-    meta: 'Just after this SMS: "TAC 482913 for transfer RM2,450.00. Never share this TAC."',
+    meta: '+60 3-•••• ••••',
+    sms: 'YourBank: TAC 482913 for transfer of $850.00. Never share this TAC with anyone.',
     lines: [
-      'Hello, we see a suspicious RM2,450 transfer from your account.',
+      'Hello, we see a suspicious $850 transfer from your account.',
       'To cancel it, please read me the TAC we just sent. Quickly, before it goes through.',
     ],
     prompt: 'What do you do?',
     choices: [
       {
-        id: 'readout', label: 'Read out the TAC', points: 0, effect: { money: -2450, security: -1 },
-        outcome: { tone: 'bad', title: 'RM2,450 gone', text: 'The TAC did not cancel the transfer. It approved it. The caller was the one moving your money.' },
+        id: 'readout', label: 'Read out the TAC', points: 0, effect: { money: -850, security: -1 },
+        outcome: { tone: 'bad', title: '$850 gone', text: 'The TAC did not cancel the transfer. It approved it. The caller was the one moving your money.' },
       },
       {
         id: 'hangup', label: 'Hang up and call the number on my card', points: 1,
@@ -258,21 +291,23 @@ export const DAYS = [
     kind: 'note',
     spot: 'door',
     cue: 'Someone is knocking. Your friend looks panicked.',
-    from: 'Saturday night',
-    meta: '',
+    cast: { who: 'lina', mood: 'worried' },
+    from: 'Lina',
+    meta: 'At your door, Saturday night',
     lines: [
-      'Something went wrong this week. Money left an account an hour ago.',
-      'Maybe it was you. Maybe it was a friend. You feel embarrassed.',
+      'Something is wrong. Money left my account an hour ago.',
+      'I clicked something this week, I think. I feel so stupid.',
+      'Should I just keep quiet? Maybe it sorts itself out?',
     ],
-    prompt: 'What now?',
+    prompt: 'What do you tell her?',
     choices: [
       {
-        id: 'quiet', label: 'Stay quiet and hope it sorts itself out', points: 0,
-        outcome: { tone: 'bad', title: 'The money is gone for good', text: 'By Monday the money has moved through several mule accounts and left the country. Nobody can freeze it now.' },
+        id: 'quiet', label: 'Stay quiet and hope it sorts itself out', points: 0, effect: { money: -300 },
+        outcome: { tone: 'bad', title: 'The money is gone for good', text: 'You lend Lina $300 to get through the month. By Monday her money has moved through several mule accounts and left the country. Nobody can freeze it now.' },
       },
       {
         id: 'report', effect: { recover: 0.5 }, label: 'Call 997 now, tell the bank, follow USM\'s hacked-account steps', points: 1,
-        outcome: { tone: 'good', title: 'Reported in time', text: 'NSRC alerts the banks and part of the money is frozen before it moves on. USM IT helps you lock your student account.' },
+        outcome: { tone: 'good', title: 'Reported in time', text: 'You call 997 together. NSRC alerts the banks and part of the money is frozen before it moves on. Your own bank also reverses part of what you lost this week. USM IT helps lock her student account.' },
       },
     ],
     why: {
@@ -293,9 +328,9 @@ export const DAYS = [
 ];
 
 export const BANDS = [
-  { min: 6, name: 'Scam-proof', line: 'You paused, checked and locked all week.' },
-  { min: 4, name: 'Almost there', line: 'You spotted most of them. One or two got through.' },
-  { min: 0, name: 'Play again', line: 'The scammers had a good week. Play again and beat them.' },
+  { min: 6, name: 'Scam-proof', line: 'You paused, checked and locked all week.', aina: 'Six for six. Honestly? You could run the orientation talk next year.' },
+  { min: 4, name: 'Almost there', line: 'You spotted most of them. One or two got through.', aina: 'Not bad at all. A couple slipped through, but you know what to look for now.' },
+  { min: 0, name: 'Play again', line: 'The scammers had a good week. Play again and beat them.', aina: 'Rough week. It happens to smart people too. Run it again, you will see the tricks coming.' },
 ];
 
 export const RATING = {
@@ -304,4 +339,4 @@ export const RATING = {
   high: 'Very useful',
 };
 
-export const START = { money: 6000, security: 3 };
+export const START = { money: 2000, security: 3 };

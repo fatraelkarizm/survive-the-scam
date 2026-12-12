@@ -4,6 +4,7 @@ import { DELETE_BY, GAME_VERSION } from './config.js';
 import { newSessionId, sync } from './sync.js';
 import { drawBadge } from './badge.js';
 import { createWorld } from './world.js';
+import { createVN } from './vn.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
@@ -12,15 +13,18 @@ const hud = $('hud');
 const hint = $('hint');
 const marker = $('marker');
 const fade = $('fade');
+const vnEl = $('vn');
+const vn = createVN(vnEl);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const rm = (n) => `RM ${n.toLocaleString('en-MY')}`;
+const usd = (n) => `$${n.toLocaleString('en-US')}`;
+const FRIENDS = ['aina', 'kai', 'lina'];
 
 let world;
 try {
   world = createWorld($('scene'));
 } catch (err) {
-  // No WebGL: the game still works as panels over a plain background.
+  // No WebGL: the story still plays as a visual novel over a plain background.
   console.warn('3D disabled', err);
   document.body.classList.add('no3d');
 }
@@ -60,27 +64,25 @@ function track(step) {
   sync(row());
 }
 
-// ---------- UI pieces ----------
+// ---------- HUD, panels, transitions ----------
 
 const LOCK = (on) => `<svg viewBox="0 0 24 24" class="lock ${on ? 'on' : ''}" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke-width="2.4"/></svg>`;
 
 function renderHud() {
   const s = stats(state.choices);
-  const score = gameScore(state.choices);
   const d = DAYS[Math.min(state.day, DAY_COUNT - 1)];
   hud.innerHTML = `
     <div class="pill day">Day ${Math.min(state.day + 1, DAY_COUNT)}<small>/${DAY_COUNT} · ${d.weekday}</small></div>
-    <div class="pill money ${s.money < START.money ? 'hurt' : ''}" title="Savings"><small>Savings</small>${rm(s.money)}</div>
+    <div class="pill money ${s.money < START.money ? 'hurt' : ''}" title="Savings"><small>Savings</small>${usd(s.money)}</div>
     <div class="pill locks" title="Account security" aria-label="Security ${s.security} of ${START.security}">${[0, 1, 2].map((i) => LOCK(i < s.security)).join('')}</div>
-    <div class="pill score" aria-label="Score ${score}">★ ${score}</div>`;
+    <div class="pill score" aria-label="Score ${gameScore(state.choices)}">★ ${gameScore(state.choices)}</div>`;
 }
 
 function float(text, kind) {
-  if (!world) return;
-  const p = world.playerPos();
   const el = document.createElement('div');
   el.className = `float ${kind}`;
   el.textContent = text;
+  const p = vnEl.hidden && world ? world.playerPos() : { x: window.innerWidth / 2, y: window.innerHeight * 0.28 };
   el.style.left = `${p.x}px`;
   el.style.top = `${p.y}px`;
   $('floats').appendChild(el);
@@ -101,12 +103,6 @@ function hidePanel() {
   world?.freeze(false);
 }
 
-function showHint(text, withGo) {
-  $('hint-text').textContent = text;
-  $('hint-go').hidden = !withGo;
-  hint.hidden = false;
-}
-
 async function fadeText(lines, mid) {
   fade.classList.add('on');
   await wait(450);
@@ -120,16 +116,40 @@ async function fadeText(lines, mid) {
   $('fade-text').innerHTML = '';
 }
 
+async function playVN(beats) {
+  hint.hidden = true;
+  world?.freeze(true);
+  const picked = await vn.play(beats);
+  return picked;
+}
+
+function closeVN() {
+  vn.close();
+  world?.freeze(false);
+}
+
 // marker follows the active object on screen
 (function trackMarker() {
   const p = world?.markerPos();
-  marker.hidden = !p || !panel.hidden;
+  marker.hidden = !p || !panel.hidden || !vnEl.hidden;
   if (p) {
     marker.style.left = `${p.x}px`;
     marker.style.top = `${p.y}px`;
   }
   requestAnimationFrame(trackMarker);
 })();
+
+// ---------- message cards shown inside scenes ----------
+
+function itemCard(d) {
+  return `<div class="scene ${d.kind}">
+      <div class="scene-head"><span class="avatar" aria-hidden="true">${{ email: '@', sms: '!', note: '…' }[d.kind] || '✉'}</span>
+      <div><strong>${h(d.from)}</strong>${d.meta ? `<small>${h(d.meta)}</small>` : ''}</div></div>
+      ${d.lines.map((l) => `<p class="bubble">${h(l)}</p>`).join('')}
+    </div>`;
+}
+
+const smsCard = (text) => `<div class="scene sms"><div class="scene-head"><span class="avatar" aria-hidden="true">!</span><div><strong>SMS</strong><small>just now</small></div></div><p class="bubble">${h(text)}</p></div>`;
 
 // ---------- screens ----------
 
@@ -146,9 +166,9 @@ function title() {
   hint.hidden = true;
   showPanel(`
     <div class="title">
-      <p class="kicker">A 5-minute scam survival game</p>
+      <p class="kicker">A 5-minute scam survival story</p>
       <h1 tabindex="-1">Week One:<br>Survive the Scam</h1>
-      <p class="lede">You just moved into your hostel room in Penang. Six days, six surprises. Keep your savings and your accounts safe.</p>
+      <p class="lede">You just moved into your hostel room in Penang. Six days, six surprises, one senior buddy watching your back. Keep your savings and your accounts safe.</p>
       <ul class="pcl">
         <li class="p"><b>Pause.</b> Pressure is the red flag.</li>
         <li class="c"><b>Check.</b> Verify through a channel you found yourself.</li>
@@ -156,35 +176,70 @@ function title() {
       </ul>
       <p class="consent">Anonymous: no names, no emails, no sign-in. Answers are used only for a USM CST339 course project and deleted by ${h(DELETE_BY)}. Pressing Play means you agree to take part.</p>
       <button class="btn primary big-btn" data-act="profile">Play</button>
-      <p class="controls">Tap the floor to walk · or use WASD / arrow keys</p>
+      <p class="controls">Tap the floor to walk · WASD / arrows · tap or Space to continue dialogue</p>
     </div>`, 'title-panel');
 }
 
 function profile() {
   showPanel(`
     <form data-form="profile">
-      <p class="kicker">Check-in · optional</p>
-      <h2 tabindex="-1">Welcome to the hostel</h2>
-      <label class="field">Where are you from?
+      <p class="kicker">Hostel check-in · optional</p>
+      <h2 tabindex="-1">Welcome! Where are you from?</h2>
+      <label class="field">Country
         <select name="country"><option value="">Skip</option>${COUNTRIES.map((c) => `<option>${h(c)}</option>`).join('')}</select>
       </label>
       <label class="field">Level of study
         <select name="level"><option value="">Skip</option>${LEVELS.map((c) => `<option>${h(c)}</option>`).join('')}</select>
       </label>
-      <button class="btn primary">Next</button>
+      <button class="btn primary">Check in</button>
     </form>`);
+}
+
+async function prologue() {
+  hidePanel();
+  await playVN([
+    { say: 'Penang. Your first night in the hostel. The suitcase is still half packed.' },
+    { show: 'aina', mood: 'happy' },
+    { who: 'aina', say: 'Hey! You must be the new one. I\'m Aina, your senior buddy this semester.' },
+    { who: 'aina', say: 'Quick warning before you unpack: the first week is when scammers love new students the most.' },
+    { mood: 'worried', id: 'aina' },
+    { who: 'aina', say: 'They pretend to be police, banks, even USM. And they are good at it.' },
+    { mood: 'happy', id: 'aina' },
+    { who: 'aina', say: 'So remember three words.' },
+    { who: 'aina', tag: 'PAUSE', say: 'Pause. Pressure is the red flag.' },
+    { who: 'aina', tag: 'CHECK', say: 'Check. Verify through a channel you found yourself.' },
+    { who: 'aina', tag: 'LOCK', say: 'Lock. Unique passwords, MFA on, and never share the code.' },
+    { who: 'aina', say: 'But first, let me see what you already know.' },
+  ]);
+  closeVN();
+  preQuiz();
 }
 
 function preQuiz() {
   track('pre');
   showPanel(`
     <form data-form="pre">
-      <p class="kicker">Orientation check · 3 questions</p>
+      <p class="kicker">Aina's orientation check · 3 questions</p>
       <h2 tabindex="-1">What do you already know?</h2>
       <p class="muted">Pick "I'm not sure" if you don't know.</p>
       ${quizFields('pre')}
-      <button class="btn primary">Move in →</button>
+      <button class="btn primary">Done</button>
     </form>`);
+}
+
+async function afterPreQuiz() {
+  hidePanel();
+  if (state.plays === 1) {
+    await playVN([
+      { show: 'aina', mood: 'happy' },
+      { who: 'aina', say: 'Okay, noted! Now settle in.' },
+      { who: 'aina', say: 'Tap the floor to walk around, or use WASD. When something needs you, a marker will pop up.' },
+      { who: 'aina', say: 'I\'ll check on you every day. Good luck, newbie!' },
+      { hide: 'aina' },
+    ]);
+    closeVN();
+  }
+  startDay(0, true);
 }
 
 async function startDay(i, first) {
@@ -192,7 +247,6 @@ async function startDay(i, first) {
   const d = resolveDay(i, state.choices);
   hint.hidden = true;
   if (!first && world) {
-    panel.hidden = true;
     world.setTime('night');
     await wait(1200);
   }
@@ -206,80 +260,86 @@ async function startDay(i, first) {
     hidePanel();
   });
   track(`day${i}`);
-  showHint(d.cue, true);
-  if (world) world.setActive(d.spot, () => scenario(i));
-  else scenario(i);
+  $('hint-text').textContent = d.cue;
+  hint.hidden = false;
+  if (world) world.setActive(d.spot, () => runDay(i));
+  else runDay(i);
 }
 
-const ICON = { call: '☎', chat: '✉', email: '@', sms: '!', note: '…' };
-
-function scenario(i) {
-  hint.hidden = true;
+async function runDay(i) {
   world?.setActive(null);
   const d = resolveDay(i, state.choices);
-  const frame = d.spot === 'laptop' ? 'laptop' : d.spot === 'door' ? 'door' : 'phone';
-  showPanel(`
-    <p class="kicker">Day ${i + 1} · ${d.weekday} <span class="chip ${d.topic.toLowerCase()}">${d.topic}</span></p>
-    <div class="device ${frame}">
-      <div class="scene ${d.kind}">
-        <div class="scene-head">
-          <span class="avatar" aria-hidden="true">${ICON[d.kind]}</span>
-          <div><strong>${h(d.from)}</strong>${d.meta ? `<small>${h(d.meta)}</small>` : ''}</div>
-        </div>
-        ${d.lines.map((l, n) => `<p class="bubble" style="animation-delay:${0.15 + n * 0.45}s">${h(l)}</p>`).join('')}
-      </div>
-    </div>
-    <h2 tabindex="-1" class="prompt">${h(d.prompt)}</h2>
-    <div class="choices">
-      ${d.choices.map((c, n) => `<button class="btn choice" data-choice="${c.id}"><kbd>${n + 1}</kbd>${h(c.label)}</button>`).join('')}
-    </div>`, 'scenario-panel');
-}
+  const c0 = d.cast;
 
-async function choose(i, choiceId) {
+  // 1. the scam (or situation) plays out
+  const beats = [{ say: d.cue }];
+  if (d.sms) beats.push({ item: smsCard(d.sms) }, { say: 'A one-time code. You never asked for one. Then the phone rings.' }, { item: '' });
+  if (c0) {
+    beats.push({ show: c0.who, mood: c0.mood, via: c0.via });
+    d.lines.forEach((l) => beats.push({ who: c0.who, say: l }));
+  } else {
+    beats.push({ item: itemCard(d) });
+  }
+  beats.push({ say: d.prompt, wait: false }, { choice: d.choices.map((c) => ({ id: c.id, label: h(c.label) })) });
+  const picked = await playVN(beats);
+
+  // 2. apply the choice
   const before = stats(state.choices);
-  state.choices[DAYS[i].id] = choiceId;
+  state.choices[DAYS[i].id] = picked;
   const after = stats(state.choices);
-  const d = resolveDay(i, state.choices);
-  const c = d.choices.find((x) => x.id === choiceId);
-  hidePanel();
-  world?.freeze(true);
+  const c = d.choices.find((x) => x.id === picked);
+  const good = c.points === 1;
+  track(`result${i}`);
   renderHud();
 
-  const good = c.points === 1;
-  world?.burst(good ? 'good' : 'bad');
-  const dm = after.money - before.money;
-  const ds = after.security - before.security;
-  if (dm < 0) { world?.coins(14); float(`−${rm(-dm)}`, 'bad'); }
-  if (dm > 0) float(`+${rm(dm)} recovered`, 'good');
-  if (ds < 0) setTimeout(() => float('−1 lock', 'bad'), 350);
-  if (ds > 0) setTimeout(() => float('+1 lock', 'good'), 350);
-  if (good) float('+1 ★', 'good');
-  await wait(1300);
-  result(i);
-}
+  const effects = () => {
+    world?.burst(good ? 'good' : 'bad');
+    const dm = after.money - before.money;
+    const ds = after.security - before.security;
+    if (dm < 0) { world?.coins(14); float(`−${usd(-dm)}`, 'bad'); }
+    if (dm > 0) float(`+${usd(dm)} recovered`, 'good');
+    if (ds < 0) setTimeout(() => float('−1 lock', 'bad'), 400);
+    if (ds > 0) setTimeout(() => float('+1 lock', 'good'), 400);
+    if (good) setTimeout(() => float('+1 ★', 'good'), 800);
+  };
 
-function result(i) {
-  track(`result${i}`);
-  const d = resolveDay(i, state.choices);
-  const c = d.choices.find((x) => x.id === state.choices[d.id]);
+  // 3. consequence, then Aina explains why
+  const friendly = c0 && FRIENDS.includes(c0.who);
+  const react = !c0 ? [] : [
+    { mood: friendly ? (good ? 'happy' : 'worried') : (good ? 'angry' : 'smug'), id: c0.who },
+    ...(!friendly && good ? [{ who: c0.who, say: '…Tch.' }] : []),
+  ];
+  const tagFor = { good: 'GOOD MOVE', mid: 'CLOSE, BUT…', bad: 'OUCH' };
   const last = i === DAY_COUNT - 1;
-  showPanel(`
-    <div class="outcome ${c.outcome.tone}">
-      <p class="kicker">${c.points ? '+1 star' : 'No star this time'}</p>
-      <h2 tabindex="-1">${h(c.outcome.title)}</h2>
-      <p>${h(c.outcome.text)}</p>
-    </div>
-    <div class="why">
-      <h3>Why?</h3>
-      <dl>
-        <dt>The red flag</dt><dd>${h(d.why.redFlag)}</dd>
-        <dt>The trick</dt><dd>${h(d.why.trick)}</dd>
-        <dt>The right move</dt><dd>${h(d.why.rightMove)}</dd>
-        <dt>The rule</dt><dd>${h(d.why.rule)}</dd>
-      </dl>
-      ${d.backHome ? `<h4>Back home? Report here</h4><ul class="home">${d.backHome.map(([k, v]) => `<li><b>${h(k)}</b> ${h(v)}</li>`).join('')}</ul>` : ''}
-    </div>
-    <button class="btn primary" data-act="${last ? 'score' : 'next'}">${last ? 'End of the week →' : 'Go to sleep 🌙'}</button>`);
+  const aina = [
+    { item: '' },
+    { show: 'aina', mood: good ? 'happy' : 'worried' },
+    { who: 'aina', say: good ? 'Nice. That was the right call.' : c.outcome.tone === 'mid' ? 'Close, but not quite. Let me explain.' : 'Oof. Let\'s talk about what just happened.' },
+    { who: 'aina', tag: 'RED FLAG', say: d.why.redFlag },
+    { who: 'aina', tag: 'THE TRICK', say: d.why.trick.endsWith('.') ? d.why.trick : `${d.why.trick}.` },
+    { who: 'aina', tag: 'RIGHT MOVE', say: d.why.rightMove },
+    { who: 'aina', tag: 'THE RULE', say: d.why.rule },
+  ];
+  if (d.backHome) {
+    aina.push(
+      { item: `<div class="card home-card"><h3>Back home? Report here</h3><ul class="home">${d.backHome.map(([k, v]) => `<li><b>${h(k)}</b> ${h(v)}</li>`).join('')}</ul></div>` },
+      { who: 'aina', say: 'And when you are back home, this is where to report.' },
+      { item: '' },
+    );
+  }
+  aina.push({ mood: 'happy', id: 'aina' }, { who: 'aina', say: last ? 'That\'s your whole first week. Let\'s see how you did.' : 'Get some sleep. Tomorrow is another day.' });
+
+  await playVN([
+    { who: 'you', say: c.label },
+    ...react,
+    { run: effects },
+    { say: `${c.outcome.title}. ${c.outcome.text}`, tag: tagFor[c.outcome.tone] },
+    ...(c0 ? [{ hide: c0.who }] : []),
+    ...aina,
+  ]);
+  closeVN();
+  if (last) score();
+  else startDay(i + 1);
 }
 
 async function score() {
@@ -288,6 +348,11 @@ async function score() {
   track('score');
   const s = gameScore(state.choices);
   const b = scoreBand(s);
+  await playVN([
+    { show: 'aina', mood: s >= 4 ? 'happy' : 'worried' },
+    { who: 'aina', say: b.aina },
+  ]);
+  closeVN();
   const st = stats(state.choices);
   const marks = DAYS.map((d, i) => {
     const ok = resolveDay(i, state.choices).choices.find((c) => c.id === state.choices[d.id])?.points;
@@ -300,7 +365,7 @@ async function score() {
       <h2 tabindex="-1" class="band">${h(b.name)}</h2>
       <p class="lede">${h(b.line)}</p>
       <div class="endstats">
-        <div><small>Savings left</small><b>${rm(st.money)}</b></div>
+        <div><small>Savings left</small><b>${usd(st.money)}</b></div>
         <div><small>Locks left</small><b>${st.security} / ${START.security}</b></div>
       </div>
       <ul class="marks">${marks}</ul>
@@ -360,10 +425,7 @@ panel.addEventListener('click', async (e) => {
   const t = e.target.closest('button, a');
   if (!t) return;
   const act = t.dataset.act;
-  if (t.dataset.choice) return choose(state.day, t.dataset.choice);
   if (act === 'profile') return profile();
-  if (act === 'next') return startDay(state.day + 1);
-  if (act === 'score') return score();
   if (act === 'post') return postQuiz();
   if (act === 'again') {
     reset({ profile: state.profile, plays: state.plays + 1 });
@@ -385,23 +447,17 @@ panel.addEventListener('submit', (e) => {
   if (kind === 'profile') {
     state.profile = { country: f.get('country'), level: f.get('level') };
     track('profile');
-    return preQuiz();
+    return prologue();
   }
   QUIZ.forEach((q) => { state[kind][q.id] = f.get(`${kind}_${q.id}`); });
-  if (kind === 'pre') return startDay(0, true);
+  if (kind === 'pre') return afterPreQuiz();
   state.rating = Number(f.get('rating'));
   return finish();
 });
 
-// number keys pick a choice
-window.addEventListener('keydown', (e) => {
-  if (panel.hidden || !/^[1-3]$/.test(e.key)) return;
-  body.querySelectorAll('[data-choice]')[Number(e.key) - 1]?.click();
-});
-
 $('hint-go').addEventListener('click', () => {
   if (world) world.walkToActive();
-  else scenario(state.day);
+  else runDay(state.day);
 });
 
 reset();
